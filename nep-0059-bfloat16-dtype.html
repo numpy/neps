@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="./" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>NEP 59 — Add a native bfloat16 DType to NumPy &#8212; NumPy Enhancement Proposals</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
+
+    <script src="_static/documentation_options.js?v=7f41d439"></script>
+    <script src="_static/doctools.js?v=9bcbadda"></script>
+    <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'nep-0059-bfloat16-dtype';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="icon" href="_static/favicon.ico"/>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Finished NEPs" href="finished.html" />
+    <link rel="prev" title="NEP 58 — A variable-width bytes DType" href="nep-0058-bytestring-dtype.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+    <meta name="docbuild:last-update" content="Dec 12, 2026"/>
+  
+    
+    <script src="_static/searchtools.js"></script>
+    <script src="_static/language_data.js"></script>
+    <script src="searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="content.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="_static/numpylogo.svg" class="logo__image only-light" alt="NumPy Enhancement Proposals - Home"/>
+    <img src="_static/numpylogo_dark.svg" class="logo__image only-dark pst-js-only" alt="NumPy Enhancement Proposals - Home"/>
+  
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    Index
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="scope.html">
+    The Scope of NumPy
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="roadmap.html">
+    Current roadmap
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-external" href="https://github.com/numpy/numpy/issues?q=is%3Aopen+is%3Aissue+label%3A%2223+-+Wish+List%22">
+    Wishlist
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/numpy/numpy" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    Index
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="scope.html">
+    The Scope of NumPy
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="roadmap.html">
+    Current roadmap
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-external" href="https://github.com/numpy/numpy/issues?q=is%3Aopen+is%3Aissue+label%3A%2223+-+Wish+List%22">
+    Wishlist
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/numpy/numpy" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item pst-sidebar-collapse"><button type="button" id="pst-collapse-sidebar-button" aria-expanded="true" aria-controls="pst-primary-sidebar">
+  <svg class="pst-icon" role="img" aria-hidden="true" focusable="false" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+    <path fill="currentColor" d="M3 15.5C2.36232 15.5 1.74874 15.2564 1.28478 14.8189C0.820828 14.3815 0.541576 13.7832 0.504167 13.1467L0.5 13L0.5 3C0.499965 2.36232 0.743605 1.74874 1.18107 1.28478C1.61854 0.820828 2.21676 0.541576 2.85333 0.504167L3 0.5L13 0.5C13.6377 0.499965 14.2513 0.743605 14.7152 1.18107C15.1792 1.61854 15.4584 2.21676 15.4958 2.85333L15.5 3L15.5 13C15.5 13.6377 15.2564 14.2513 14.8189 14.7152C14.3815 15.1792 13.7832 15.4584 13.1467 15.4958L13 15.5L3 15.5ZM3 13.8333L10.5 13.8333L10.5 2.16667L3 2.16667C2.79589 2.16669 2.59889 2.24163 2.44636 2.37726C2.29383 2.5129 2.19638 2.69979 2.1725 2.9025L2.16667 3L2.16667 13C2.16669 13.2041 2.24163 13.4011 2.37726 13.5536C2.5129 13.7062 2.69979 13.8036 2.9025 13.8275L3 13.8333ZM6.65583 10.325L6.5775 10.2558L4.91083 8.58917C4.76735 8.44567 4.68116 8.25476 4.66843 8.05223C4.65569 7.84971 4.71729 7.6495 4.84167 7.48917L4.91083 7.41083L6.5775 5.74417C6.72747 5.59471 6.9287 5.50794 7.14032 5.50148C7.35194 5.49502 7.55809 5.56935 7.7169 5.70937C7.8757 5.8494 7.97525 6.04463 7.99533 6.25539C8.01541 6.46616 7.95451 6.67667 7.825 6.84417L7.75583 6.9225L6.67917 8L7.75583 9.0775C7.89931 9.22099 7.98551 9.41191 7.99824 9.61443C8.01097 9.81695 7.94938 10.0172 7.825 10.1775L7.75583 10.2558C7.61234 10.3993 7.42142 10.4855 7.2189 10.4982C7.01638 10.511 6.81617 10.4494 6.65583 10.325Z"/>
+  </svg>
+  <span class="pst-collapse-sidebar-label">Collapse Sidebar</span>
+  <span class="pst-expand-sidebar-label">Expand Sidebar</span>
+</button></div>
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="Section Navigation">
+  <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
+  <div class="bd-toc-item navbar-nav"><ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="scope.html">The Scope of NumPy</a></li>
+<li class="toctree-l1"><a class="reference internal" href="roadmap.html">Current roadmap</a></li>
+</ul>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="meta.html">Meta-NEPs (NEPs about NEPs or active Processes)</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="nep-0000.html">NEP 0 — Purpose and process</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nep-0023-backwards-compatibility.html">NEP 23 — Backwards compatibility and deprecation policy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nep-0036-fair-play.html">NEP 36 — Fair play</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nep-0045-c_style_guide.html">NEP 45 — C style guide</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nep-0046-sponsorship-guidelines.html">NEP 46 — NumPy sponsorship guidelines</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nep-0048-spending-project-funds.html">NEP 48 — Spending NumPy project funds</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nep-template.html">NEP X — Template and instructions</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="provisional.html">Provisional NEPs (provisionally accepted; interface may change)</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="simple">
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="accepted.html">Accepted NEPs (implementation in progress)</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="nep-0041-improved-dtype-support.html">NEP 41 — First step towards a new datatype system</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nep-0042-new-dtypes.html">NEP 42 — New and extensible DTypes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nep-0044-restructuring-numpy-docs.html">NEP 44 — Restructuring the NumPy documentation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nep-0051-scalar-representation.html">NEP 51 — Changing the representation of NumPy scalars</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nep-0054-simd-cpp-highway.html">NEP 54 — SIMD infrastructure evolution: adopting Google Highway when moving to C++</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="open.html">Open NEPs (under consideration)</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="nep-0043-extensible-ufuncs.html">NEP 43 — Enhancing the extensibility of UFuncs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nep-0053-c-abi-evolution.html">NEP 53 — Evolving the NumPy C-API for NumPy 2.0</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nep-0057-numpy-platform-support.html">NEP 57 — NumPy platform support</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nep-0058-bytestring-dtype.html">NEP 58 — A variable-width bytes DType</a></li>
+<li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">NEP 59 — Add a native bfloat16 DType to NumPy</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="finished.html">Finished NEPs</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="nep-0001-npy-format.html">NEP 1 — A simple file format for NumPy arrays</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nep-0005-generalized-ufuncs.html">NEP 5 — Generalized universal functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nep-0007-datetime-proposal.html">NEP 7 — A proposal for implementing some date/time types in NumPy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nep-0010-new-iterator-ufunc.html">NEP 10 — Optimizing iterator/UFunc performance</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nep-0013-ufunc-overrides.html">NEP 13 — A mechanism for overriding Ufuncs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nep-0014-dropping-python2.7-proposal.html">NEP 14 — Plan for dropping Python 2.7 support</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nep-0015-merge-multiarray-umath.html">NEP 15 — Merging multiarray and umath</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nep-0018-array-function-protocol.html">NEP 18 — A dispatch mechanism for NumPy's high level array functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nep-0019-rng-policy.html">NEP 19 — Random number generator policy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nep-0020-gufunc-signature-enhancement.html">NEP 20 — Expansion of generalized universal function signatures</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nep-0022-ndarray-duck-typing-overview.html">NEP 22 — Duck typing for NumPy arrays – high level overview</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nep-0027-zero-rank-arrays.html">NEP 27 — Zero rank arrays</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nep-0028-website-redesign.html">NEP 28 — numpy.org website redesign</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nep-0029-deprecation_policy.html">NEP 29 — Recommend Python and NumPy version support as a community policy standard</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nep-0032-remove-financial-functions.html">NEP 32 — Remove the financial functions from NumPy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nep-0034-infer-dtype-is-object.html">NEP 34 — Disallow inferring ``dtype=object`` from sequences</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nep-0035-array-creation-dispatch-with-array-function.html">NEP 35 — Array creation dispatching with __array_function__</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nep-0038-SIMD-optimizations.html">NEP 38 — Using SIMD optimization instructions for performance</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nep-0040-legacy-datatype-impl.html">NEP 40 — Legacy datatype implementation in NumPy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nep-0049-data-allocation-strategies.html">NEP 49 — Data allocation strategies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nep-0050-scalar-promotion.html">NEP 50 — Promotion rules for Python scalars</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nep-0052-python-api-cleanup.html">NEP 52 — Python API cleanup for NumPy 2.0</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nep-0055-string_dtype.html">NEP 55 — Add a UTF-8 variable-width string DType to NumPy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nep-0056-array-api-main-namespace.html">NEP 56 — Array API standard support in NumPy's main namespace</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="deferred.html">Deferred and Superseded NEPs</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="nep-0002-warnfix.html">NEP 2 — A proposal to build numpy without warning with a big set of warning flags</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nep-0003-math_config_clean.html">NEP 3 — Cleaning the math configuration of numpy.core</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nep-0004-datetime-proposal3.html">NEP 4 — A (third) proposal for implementing some date/time types in NumPy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nep-0006-newbugtracker.html">NEP 6 — Replacing Trac with a different bug tracker</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nep-0008-groupby_additions.html">NEP 8 — A proposal for adding groupby functionality to NumPy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nep-0009-structured_array_extensions.html">NEP 9 — Structured array extensions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nep-0011-deferred-ufunc-evaluation.html">NEP 11 — Deferred UFunc evaluation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nep-0012-missing-data.html">NEP 12 — Missing data functionality in NumPy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nep-0021-advanced-indexing.html">NEP 21 — Simplified and explicit advanced indexing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nep-0024-missing-data-2.html">NEP 24 — Missing data functionality - alternative 1 to NEP 12</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nep-0025-missing-data-3.html">NEP 25 — NA support via special dtypes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nep-0026-missing-data-summary.html">NEP 26 — Summary of missing data NEPs and discussion</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nep-0030-duck-array-protocol.html">NEP 30 — Duck typing for NumPy arrays - implementation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nep-0031-uarray.html">NEP 31 — Context-local and global overrides of the NumPy API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nep-0037-array-module.html">NEP 37 — A dispatch protocol for NumPy-like modules</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nep-0047-array-api-standard.html">NEP 47 — Adopting the array API standard</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="rejected.html">Rejected and Withdrawn NEPs</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="nep-0016-abstract-array.html">NEP 16 — An abstract base class for identifying "duck arrays"</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nep-0017-split-out-maskedarray.html">NEP 17 — Split out masked arrays</a></li>
+</ul>
+</details></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="content.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="index.html" class="nav-link">Roadmap &amp; NumPy enhancement proposals</a></li>
+    
+    
+    <li class="breadcrumb-item"><a href="open.html" class="nav-link">Open NEPs (under consideration)</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">NEP 59 — Add a native bfloat16 DType to NumPy</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="nep-59-add-a-native-bfloat16-dtype-to-numpy">
+<span id="nep59"></span><h1>NEP 59 — Add a native bfloat16 DType to NumPy<a class="headerlink" href="#nep-59-add-a-native-bfloat16-dtype-to-numpy" title="Link to this heading">#</a></h1>
+<dl class="field-list simple">
+<dt class="field-odd">Author<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Jake VanderPlas</p>
+</dd>
+<dt class="field-even">Status<span class="colon">:</span></dt>
+<dd class="field-even"><p>Draft</p>
+</dd>
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Standards Track</p>
+</dd>
+<dt class="field-even">Created<span class="colon">:</span></dt>
+<dd class="field-even"><p>2026-12-06</p>
+</dd>
+</dl>
+<section id="abstract">
+<h2>Abstract<a class="headerlink" href="#abstract" title="Link to this heading">#</a></h2>
+<p>This NEP proposes adding a native <code class="docutils literal notranslate"><span class="pre">bfloat16</span></code> floating-point data type
+(<code class="docutils literal notranslate"><span class="pre">np.dtypes.BFloat16DType</span></code>) and corresponding first-class scalar type
+(<code class="docutils literal notranslate"><span class="pre">np.bfloat16</span></code>, inheriting from <code class="docutils literal notranslate"><span class="pre">np.floating</span></code>) to NumPy, implemented using
+NumPy 2’s extensible DType API (<a class="reference internal" href="nep-0042-new-dtypes.html#nep42"><span class="std std-ref">NEP 42</span></a>).</p>
+<p><code class="docutils literal notranslate"><span class="pre">bfloat16</span></code> (Brain Floating Point, 16-bit) has become an industry-standard
+floating-point format with native hardware support across modern CPUs, GPUs,
+and AI accelerators, standardization in C++23 and RISC-V, and ubiquitous
+adoption across array and machine learning frameworks. The standalone
+<code class="docutils literal notranslate"><span class="pre">ml_dtypes</span></code> package has demonstrated strong demand and validated the
+user-facing semantics of <code class="docutils literal notranslate"><span class="pre">bfloat16</span></code> in NumPy. Making <code class="docutils literal notranslate"><span class="pre">bfloat16</span></code> a built-in
+NumPy DType brings native, zero-dependency support for this standard format to
+the Python scientific ecosystem without breaking legacy C-ABI compatibility.</p>
+</section>
+<section id="motivation-and-scope">
+<h2>Motivation and scope<a class="headerlink" href="#motivation-and-scope" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">bfloat16</span></code> is a 16-bit floating-point format consisting of 1 sign bit,
+8 exponent bits, and 7 explicit significand (mantissa) bits—effectively the
+upper 16 bits of IEEE 754 binary32 (<code class="docutils literal notranslate"><span class="pre">float32</span></code>) <a class="footnote-reference brackets" href="#id7" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>. Compared to IEEE 754
+binary16 (<code class="docutils literal notranslate"><span class="pre">float16</span></code>), <code class="docutils literal notranslate"><span class="pre">bfloat16</span></code> trades 3 bits of mantissa precision for 3
+bits of exponent range, giving it the same dynamic range as <code class="docutils literal notranslate"><span class="pre">float32</span></code>
+(roughly <span class="math">\pm 3.39 \times 10^{38}</span>) while halving memory footprint and
+bandwidth.</p>
+<section id="why-bfloat16-belongs-in-core-numpy">
+<h3>Why <code class="docutils literal notranslate"><span class="pre">bfloat16</span></code> belongs in core NumPy<a class="headerlink" href="#why-bfloat16-belongs-in-core-numpy" title="Link to this heading">#</a></h3>
+<p>Three developments make <code class="docutils literal notranslate"><span class="pre">bfloat16</span></code> a strong candidate for native NumPy support:</p>
+<ol class="arabic">
+<li><p><strong>Ubiquitous hardware support</strong>: <code class="docutils literal notranslate"><span class="pre">bfloat16</span></code> is no longer a niche
+accelerator-only format. It is supported natively in hardware across
+mainstream CPUs (Intel AVX-512 BF16 / AMX, AMD Zen 4/5 AVX-512 BF16,
+Armv8.6-A / SVE BF16, and Apple Silicon M2+), GPUs (NVIDIA
+Ampere/Hopper/Blackwell, AMD CDNA and RDNA 3+, Intel Xe), and dedicated
+accelerators (Google TPUs, AWS Trainium/Inferentia). It is also standardized
+as an extended floating-point type in C++23 as <code class="docutils literal notranslate"><span class="pre">std::bfloat16_t</span></code> <a class="footnote-reference brackets" href="#id8" id="id2" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a> and
+in RISC-V via the ratified BF16 ISA extensions (<code class="docutils literal notranslate"><span class="pre">Zfbfmin</span></code>, <code class="docutils literal notranslate"><span class="pre">Zvfbfmin</span></code>,
+<code class="docutils literal notranslate"><span class="pre">Zvfbfwma</span></code>) <a class="footnote-reference brackets" href="#id9" id="id3" role="doc-noteref"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></a>.</p></li>
+<li><p><strong>Ecosystem-wide adoption and interoperability gaps</strong>: Every major Python
+array and ML framework—PyTorch (<code class="docutils literal notranslate"><span class="pre">torch.bfloat16</span></code>), JAX
+(<code class="docutils literal notranslate"><span class="pre">jax.numpy.bfloat16</span></code>), TensorFlow (<code class="docutils literal notranslate"><span class="pre">tf.bfloat16</span></code>), CuPy, ONNX,
+Safetensors, and DLPack (<code class="docutils literal notranslate"><span class="pre">kDLBfloat</span></code>)—supports <code class="docutils literal notranslate"><span class="pre">bfloat16</span></code> natively.
+Because NumPy serves as the common interchange and host-side analysis layer
+for this ecosystem, lacking native <code class="docutils literal notranslate"><span class="pre">bfloat16</span></code> support causes real
+friction whenever arrays cross framework boundaries. In particular,
+PyTorch <code class="docutils literal notranslate"><span class="pre">bfloat16</span></code> tensors are currently incompatible with NumPy
+altogether—calling <code class="docutils literal notranslate"><span class="pre">tensor.numpy()</span></code> raises
+<code class="docutils literal notranslate"><span class="pre">TypeError:</span> <span class="pre">Got</span> <span class="pre">unsupported</span> <span class="pre">ScalarType</span> <span class="pre">BFloat16</span></code>—forcing users to upcast
+to <code class="docutils literal notranslate"><span class="pre">float32</span></code> (doubling memory usage and losing the original dtype) or
+resort to brittle <code class="docutils literal notranslate"><span class="pre">uint16</span></code> bit-reinterpretation workarounds.</p></li>
+<li><p><strong>Proven utility and current limitations of ``ml_dtypes``</strong>: The
+<code class="docutils literal notranslate"><span class="pre">ml_dtypes</span></code> package <a class="footnote-reference brackets" href="#id10" id="id4" role="doc-noteref"><span class="fn-bracket">[</span>4<span class="fn-bracket">]</span></a> (originally extracted from TensorFlow and JAX)
+has proven the usefulness of <code class="docutils literal notranslate"><span class="pre">bfloat16</span></code> in NumPy and established clear
+community expectations for its promotion, casting, and formatting behavior.
+However, as an out-of-tree user-defined DType, <code class="docutils literal notranslate"><span class="pre">ml_dtypes.bfloat16</span></code>
+currently hits several limitations in NumPy:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">np.dtype(ml_dtypes.bfloat16).kind</span></code> is <code class="docutils literal notranslate"><span class="pre">'V'</span></code> (void) rather than
+<code class="docutils literal notranslate"><span class="pre">'f'</span></code> (floating-point), breaking generic floating-point checks across
+NumPy, SciPy, and downstream libraries.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ml_dtypes.bfloat16</span></code> cannot inherit from <code class="docutils literal notranslate"><span class="pre">np.floating</span></code> (or
+<code class="docutils literal notranslate"><span class="pre">np.inexact</span></code> / <code class="docutils literal notranslate"><span class="pre">np.number</span></code>), so <code class="docutils literal notranslate"><span class="pre">isinstance(x,</span> <span class="pre">np.floating)</span></code>,
+<code class="docutils literal notranslate"><span class="pre">np.issubdtype(dt,</span> <span class="pre">np.floating)</span></code>, and <code class="docutils literal notranslate"><span class="pre">np.isdtype(dt,</span> <span class="pre">'real</span> <span class="pre">floating')</span></code>
+all return <code class="docutils literal notranslate"><span class="pre">False</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">np.finfo</span></code> does not support <code class="docutils literal notranslate"><span class="pre">ml_dtypes.bfloat16</span></code>, necessitating use of
+wrappers like <code class="docutils literal notranslate"><span class="pre">ml_dtypes.finfo</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">np.save</span></code> cannot round-trip <code class="docutils literal notranslate"><span class="pre">ml_dtypes</span></code> bfloat16 values natively without
+losing the dtype (or falling back to pickle if <code class="docutils literal notranslate"><span class="pre">ml_dtypes</span></code> someday updates
+to NEP 42 custom dtypes).</p></li>
+</ul>
+<p>While these gaps could be addressed by further developing NumPy’s DType
+extension API—work that would benefit third-party DTypes even if <code class="docutils literal notranslate"><span class="pre">bfloat16</span></code>
+is not added natively—keeping <code class="docutils literal notranslate"><span class="pre">bfloat16</span></code> out-of-tree would still require
+downstream libraries to depend on an external package (or define incompatible
+types) for a format now standardized across modern hardware.</p>
+</li>
+</ol>
+</section>
+<section id="scope-and-non-goals">
+<h3>Scope and non-goals<a class="headerlink" href="#scope-and-non-goals" title="Link to this heading">#</a></h3>
+<p><strong>In scope</strong>:</p>
+<ul class="simple">
+<li><p>A built-in <code class="docutils literal notranslate"><span class="pre">np.dtypes.BFloat16DType</span></code> implemented via the NEP 42 DType API
+(leaving <code class="docutils literal notranslate"><span class="pre">NPY_NTYPES_LEGACY</span> <span class="pre">=</span> <span class="pre">24</span></code> untouched).</p></li>
+<li><p>A first-class <code class="docutils literal notranslate"><span class="pre">np.bfloat16</span></code> scalar type inheriting from <code class="docutils literal notranslate"><span class="pre">np.floating</span></code>.</p></li>
+<li><p>Self-contained C/C++ bit-level conversion and math routines with no new
+build-time or runtime dependencies.</p></li>
+<li><p>Full support for core NumPy operations: casts (including <code class="docutils literal notranslate"><span class="pre">casting='same_value'</span></code>),
+elementwise arithmetic/math/comparison/logical ufuncs, reductions with
+<code class="docutils literal notranslate"><span class="pre">float32</span></code> accumulation, <code class="docutils literal notranslate"><span class="pre">matmul</span></code>/<code class="docutils literal notranslate"><span class="pre">dot</span></code>/<code class="docutils literal notranslate"><span class="pre">vecdot</span></code>/<code class="docutils literal notranslate"><span class="pre">matvec</span></code>/<code class="docutils literal notranslate"><span class="pre">vecmat</span></code>,
+<code class="docutils literal notranslate"><span class="pre">einsum</span></code>, <code class="docutils literal notranslate"><span class="pre">sort</span></code>/<code class="docutils literal notranslate"><span class="pre">argsort</span></code>, <code class="docutils literal notranslate"><span class="pre">np.finfo</span></code>, Dragon4 formatting,
+<code class="docutils literal notranslate"><span class="pre">pickle</span></code>, native <code class="docutils literal notranslate"><span class="pre">.npy</span></code> serialization, PEP 3118 buffer protocol, DLPack
+(<code class="docutils literal notranslate"><span class="pre">kDLBfloat</span></code>), and typing stubs.</p></li>
+<li><p>Graceful coexistence with existing <code class="docutils literal notranslate"><span class="pre">ml_dtypes.bfloat16</span></code> installations.</p></li>
+</ul>
+<p><strong>Out of scope</strong>:</p>
+<ul class="simple">
+<li><p><strong>Lower-precision ML formats (FP8, FP6, FP4, MX formats)</strong>: Formats such as
+<code class="docutils literal notranslate"><span class="pre">float8_e4m3fn</span></code>, <code class="docutils literal notranslate"><span class="pre">float8_e5m2</span></code>, and OCP microscaling types are still
+evolving rapidly and are much more specialized; they should remain in
+<code class="docutils literal notranslate"><span class="pre">ml_dtypes</span></code>.</p></li>
+<li><p><strong>Native ``bcomplex32`` / ``complex32``</strong>: This NEP does not add 32-bit
+complex types; combining <code class="docutils literal notranslate"><span class="pre">bfloat16</span></code> with complex types promotes to
+<code class="docutils literal notranslate"><span class="pre">complex64</span></code> or wider.</p></li>
+<li><p><strong>Native 16-bit BLAS/LAPACK or FFT kernels</strong>: Like <code class="docutils literal notranslate"><span class="pre">float16</span></code>, routines
+backed by libraries without 16-bit kernels either promote to <code class="docutils literal notranslate"><span class="pre">float32</span></code>
+(e.g., <code class="docutils literal notranslate"><span class="pre">np.fft</span></code>) or require explicit casting (e.g., <code class="docutils literal notranslate"><span class="pre">np.linalg</span></code>
+decompositions).</p></li>
+<li><p><strong>Hardware-specific SIMD/ISA dispatch in the initial implementation</strong>:
+Portable C/C++ implementations are proposed first, with architecture-specific
+AVX-512 BF16 / ARM BF16 fast paths left as clean follow-up optimizations.</p></li>
+</ul>
+</section>
+</section>
+<section id="usage-and-impact">
+<h2>Usage and impact<a class="headerlink" href="#usage-and-impact" title="Link to this heading">#</a></h2>
+<p>With this NEP implemented, <code class="docutils literal notranslate"><span class="pre">np.bfloat16</span></code> behaves like a first-class built-in
+floating-point type alongside <code class="docutils literal notranslate"><span class="pre">np.float16</span></code>, <code class="docutils literal notranslate"><span class="pre">np.float32</span></code>, and
+<code class="docutils literal notranslate"><span class="pre">np.float64</span></code>:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">issubclass</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">bfloat16</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">floating</span><span class="p">)</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">np</span><span class="o">.</span><span class="n">issubdtype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">bfloat16</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">floating</span><span class="p">)</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">np</span><span class="o">.</span><span class="n">isdtype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">bfloat16</span><span class="p">,</span> <span class="s2">"real floating"</span><span class="p">)</span>
+<span class="go">True</span>
+
+<span class="gp">&gt;&gt;&gt; </span><span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.5</span><span class="p">,</span> <span class="o">-</span><span class="mf">3.5</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">bfloat16</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">x</span><span class="o">.</span><span class="n">dtype</span>
+<span class="go">dtype('bfloat16')</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">x</span><span class="o">.</span><span class="n">dtype</span><span class="o">.</span><span class="n">kind</span><span class="p">,</span> <span class="n">x</span><span class="o">.</span><span class="n">dtype</span><span class="o">.</span><span class="n">itemsize</span>
+<span class="go">('f', 2)</span>
+
+<span class="gp">&gt;&gt;&gt; </span><span class="n">x</span> <span class="o">+</span> <span class="mf">1.5</span>  <span class="c1"># NEP 50: Python scalars do not upcast bfloat16</span>
+<span class="go">array([ 2.5,  4. , -2. ], dtype=bfloat16)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="p">(</span><span class="n">x</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">float16</span><span class="p">(</span><span class="mf">1.0</span><span class="p">))</span><span class="o">.</span><span class="n">dtype</span>  <span class="c1"># float16 + bfloat16 -&gt; float32</span>
+<span class="go">dtype('float32')</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>  <span class="c1"># float32 internal accumulation, bfloat16 output</span>
+<span class="go">np.bfloat16(0.0)</span>
+
+<span class="gp">&gt;&gt;&gt; </span><span class="n">info</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">finfo</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">bfloat16</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="p">(</span><span class="n">info</span><span class="o">.</span><span class="n">bits</span><span class="p">,</span> <span class="n">info</span><span class="o">.</span><span class="n">nmant</span><span class="p">,</span> <span class="n">info</span><span class="o">.</span><span class="n">nexp</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="n">info</span><span class="o">.</span><span class="n">eps</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="n">info</span><span class="o">.</span><span class="n">max</span><span class="p">))</span>
+<span class="go">(16, 7, 8, 0.0078125, 3.3895313892515355e+38)</span>
+</pre></div>
+</div>
+<p>Arrays serialize cleanly without pickle and interchange zero-copy with other
+frameworks via DLPack:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">np</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"weights.npy"</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">allow_pickle</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">np</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="s2">"weights.npy"</span><span class="p">,</span> <span class="n">allow_pickle</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="go">array([ 1. ,  2.5, -3.5], dtype=bfloat16)</span>
+
+<span class="gp">&gt;&gt;&gt; </span><span class="c1"># Zero-copy DLPack round-trip (kDLBfloat, 16-bit)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">y</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">from_dlpack</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">y</span><span class="o">.</span><span class="n">dtype</span>
+<span class="go">dtype('bfloat16')</span>
+</pre></div>
+</div>
+<p>For existing <code class="docutils literal notranslate"><span class="pre">ml_dtypes</span></code> users, <code class="docutils literal notranslate"><span class="pre">np.bfloat16</span></code> is designed to be a near
+drop-in replacement for <code class="docutils literal notranslate"><span class="pre">ml_dtypes.bfloat16</span></code> with matching promotion rules,
+rounding semantics, and <code class="docutils literal notranslate"><span class="pre">finfo</span></code> constants, while unlocking native
+<code class="docutils literal notranslate"><span class="pre">np.floating</span></code> inheritance and built-in NumPy integration.</p>
+</section>
+<section id="backward-compatibility">
+<h2>Backward compatibility<a class="headerlink" href="#backward-compatibility" title="Link to this heading">#</a></h2>
+<ol class="arabic simple">
+<li><p><strong>C-ABI preservation</strong>: <code class="docutils literal notranslate"><span class="pre">PyArray_BFloat16DType</span></code> is implemented as a
+new-style DType (like <code class="docutils literal notranslate"><span class="pre">StringDType</span></code> in <a class="reference internal" href="nep-0055-string_dtype.html#nep55"><span class="std std-ref">NEP 55</span></a>) with
+<code class="docutils literal notranslate"><span class="pre">NPY_BFLOAT16</span> <span class="pre">=</span> <span class="pre">2057</span></code> (immediately following <code class="docutils literal notranslate"><span class="pre">NPY_VSTRING</span> <span class="pre">=</span> <span class="pre">2056</span></code>).
+<code class="docutils literal notranslate"><span class="pre">NPY_NTYPES_LEGACY</span></code> remains <code class="docutils literal notranslate"><span class="pre">24</span></code>, so existing C extensions compiled
+against the NumPy 2.x ABI are unaffected.</p></li>
+<li><p><strong>Coexistence with ``ml_dtypes.bfloat16``</strong>: During the transition period,
+many environments will have both NumPy and <code class="docutils literal notranslate"><span class="pre">ml_dtypes</span></code> installed. Because
+<code class="docutils literal notranslate"><span class="pre">np.dtype(np.bfloat16)</span></code> and <code class="docutils literal notranslate"><span class="pre">np.dtype(ml_dtypes.bfloat16)</span></code> are distinct
+DTypes—and <code class="docutils literal notranslate"><span class="pre">np.from_dlpack</span></code> checks the user DLPack registry before falling
+back to native <code class="docutils literal notranslate"><span class="pre">NPY_BFLOAT16</span></code>—existing <code class="docutils literal notranslate"><span class="pre">ml_dtypes</span></code> installations continue
+to work alongside native <code class="docutils literal notranslate"><span class="pre">bfloat16</span></code>. Handling the longer-term transition
+(such as aliasing <code class="docutils literal notranslate"><span class="pre">ml_dtypes.bfloat16</span></code> to <code class="docutils literal notranslate"><span class="pre">np.bfloat16</span></code>) can be left to
+the judgment of the <code class="docutils literal notranslate"><span class="pre">ml_dtypes</span></code> maintainers (among which is the author of
+this NEP).</p></li>
+<li><p><strong>``np.typecodes`` impact</strong>: If a single-character typecode is assigned and
+included in <code class="docutils literal notranslate"><span class="pre">np.typecodes['Float']</span></code> / <code class="docutils literal notranslate"><span class="pre">np.typecodes['AllFloat']</span></code> /
+<code class="docutils literal notranslate"><span class="pre">np.typecodes['All']</span></code>, downstream tests and code that iterate over
+<code class="docutils literal notranslate"><span class="pre">np.typecodes['All']</span></code> (for instance, Cython fused-type dispatchers in
+SciPy that explicitly exclude <code class="docutils literal notranslate"><span class="pre">'e'</span></code> for <code class="docutils literal notranslate"><span class="pre">float16</span></code>) will encounter the
+new code. See <a href="#id12"><span class="problematic" id="id13">`Typecode and character representation`_</span></a> below for a detailed
+analysis of this tradeoff.</p></li>
+<li><p><strong>``.npy`` format</strong>: Arrays saved with <code class="docutils literal notranslate"><span class="pre">dtype=np.bfloat16</span></code> write
+<code class="docutils literal notranslate"><span class="pre">'&lt;bfloat16'</span></code> or <code class="docutils literal notranslate"><span class="pre">'&gt;bfloat16'</span></code> in the <code class="docutils literal notranslate"><span class="pre">.npy</span></code> header <code class="docutils literal notranslate"><span class="pre">descr</span></code> field
+(matching the existing <code class="docutils literal notranslate"><span class="pre">__array_interface__['typestr']</span></code> convention for
+named dtypes). Older versions of NumPy without native <code class="docutils literal notranslate"><span class="pre">bfloat16</span></code> will
+raise <code class="docutils literal notranslate"><span class="pre">TypeError:</span> <span class="pre">data</span> <span class="pre">type</span> <span class="pre">'&lt;bfloat16'</span> <span class="pre">not</span> <span class="pre">understood</span></code> when loading such
+files, which is preferable to silently misinterpreting the bytes.</p></li>
+</ol>
+</section>
+<section id="detailed-description">
+<h2>Detailed description<a class="headerlink" href="#detailed-description" title="Link to this heading">#</a></h2>
+<section id="numeric-format-and-rounding-semantics">
+<h3>Numeric format and rounding semantics<a class="headerlink" href="#numeric-format-and-rounding-semantics" title="Link to this heading">#</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">bfloat16</span></code> uses the standard IEEE-754-compatible binary layout:</p>
+<ul class="simple">
+<li><p><strong>Sign</strong>: 1 bit (bit 15)</p></li>
+<li><p><strong>Exponent</strong>: 8 bits (bits 14–7), bias 127 (identical to <code class="docutils literal notranslate"><span class="pre">float32</span></code>)</p></li>
+<li><p><strong>Significand</strong>: 7 explicit bits (bits 6–0), 1 implicit leading bit for
+normals</p></li>
+</ul>
+<p>Special values follow IEEE 754: <code class="docutils literal notranslate"><span class="pre">±0.0</span></code> (<code class="docutils literal notranslate"><span class="pre">0x0000</span></code> / <code class="docutils literal notranslate"><span class="pre">0x8000</span></code>),
+subnormals (<code class="docutils literal notranslate"><span class="pre">2^-133</span></code> to <code class="docutils literal notranslate"><span class="pre">(1</span> <span class="pre">-</span> <span class="pre">2^-7)</span> <span class="pre">*</span> <span class="pre">2^-126</span></code>), <code class="docutils literal notranslate"><span class="pre">±inf</span></code> (<code class="docutils literal notranslate"><span class="pre">0x7f80</span></code> /
+<code class="docutils literal notranslate"><span class="pre">0xff80</span></code>), and quiet/signaling NaNs (canonical quiet NaN <code class="docutils literal notranslate"><span class="pre">0x7fc0</span></code>).</p>
+<p>All conversions into <code class="docutils literal notranslate"><span class="pre">bfloat16</span></code> use <strong>round-to-nearest-even</strong> and avoid
+double rounding:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">float32</span> <span class="pre">-&gt;</span> <span class="pre">bfloat16</span></code> rounds the 32-bit pattern directly with tie-to-even
+and quiet-NaN canonicalization.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">float64</span> <span class="pre">-&gt;</span> <span class="pre">bfloat16</span></code>, <code class="docutils literal notranslate"><span class="pre">longdouble</span> <span class="pre">-&gt;</span> <span class="pre">bfloat16</span></code>,
+<code class="docutils literal notranslate"><span class="pre">int32/utin32/int64/uint64</span> <span class="pre">-&gt;</span> <span class="pre">bfloat16</span></code>, and arbitrary-precision Python
+<code class="docutils literal notranslate"><span class="pre">int</span> <span class="pre">-&gt;</span> <span class="pre">bfloat16</span></code> use <strong>round-to-odd</strong> narrowing into an intermediate
+<code class="docutils literal notranslate"><span class="pre">float32</span></code> (or 53-bit <code class="docutils literal notranslate"><span class="pre">double</span></code> for large Python <code class="docutils literal notranslate"><span class="pre">int</span></code>) before final
+round-to-nearest-even to <code class="docutils literal notranslate"><span class="pre">bfloat16</span></code>, guaranteeing a single correctly
+rounded result in all cases.</p></li>
+<li><p>Floating-point status flags (<code class="docutils literal notranslate"><span class="pre">NPY_FPE_OVERFLOW</span></code>, <code class="docutils literal notranslate"><span class="pre">NPY_FPE_INVALID</span></code>,
+<code class="docutils literal notranslate"><span class="pre">NPY_FPE_DIVIDEBYZERO</span></code>) are raised and checked consistently with
+<code class="docutils literal notranslate"><span class="pre">float16</span></code> and <code class="docutils literal notranslate"><span class="pre">float32</span></code> across ufuncs, casts, scalar construction,
+<code class="docutils literal notranslate"><span class="pre">fromhex</span></code>, <code class="docutils literal notranslate"><span class="pre">round</span></code>, and array item assignment.</p></li>
+</ul>
+</section>
+<section id="dtype-and-scalar-architecture">
+<h3>DType and scalar architecture<a class="headerlink" href="#dtype-and-scalar-architecture" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p><strong>DType class</strong>: <code class="docutils literal notranslate"><span class="pre">np.dtypes.BFloat16DType</span></code> is a non-parametric NEP 42
+DType (<code class="docutils literal notranslate"><span class="pre">NPY_DT_NUMERIC</span></code>) subclassing <code class="docutils literal notranslate"><span class="pre">np.dtypes.FloatingAbstractDType</span></code>,
+with <code class="docutils literal notranslate"><span class="pre">type_num</span> <span class="pre">=</span> <span class="pre">NPY_BFLOAT16</span></code> (<code class="docutils literal notranslate"><span class="pre">2057</span></code>), <code class="docutils literal notranslate"><span class="pre">kind</span> <span class="pre">=</span> <span class="pre">'f'</span></code>, <code class="docutils literal notranslate"><span class="pre">elsize</span> <span class="pre">=</span> <span class="pre">2</span></code>,
+<code class="docutils literal notranslate"><span class="pre">alignment</span> <span class="pre">=</span> <span class="pre">2</span></code>, native byteorder <code class="docutils literal notranslate"><span class="pre">'='</span></code> (and swapped singleton for
+non-native byteorder), and support for <code class="docutils literal notranslate"><span class="pre">metadata</span></code> and <code class="docutils literal notranslate"><span class="pre">newbyteorder()</span></code>.</p></li>
+<li><p><strong>Scalar class</strong>: <code class="docutils literal notranslate"><span class="pre">np.bfloat16</span></code> (<code class="docutils literal notranslate"><span class="pre">PyBFloat16ArrType_Type</span></code>) has
+<code class="docutils literal notranslate"><span class="pre">tp_base</span> <span class="pre">=</span> <span class="pre">&amp;PyFloatingArrType_Type</span></code>, making it a true subclass of
+<code class="docutils literal notranslate"><span class="pre">np.floating</span></code>, <code class="docutils literal notranslate"><span class="pre">np.inexact</span></code>, <code class="docutils literal notranslate"><span class="pre">np.number</span></code>, and <code class="docutils literal notranslate"><span class="pre">np.generic</span></code>. It
+implements <code class="docutils literal notranslate"><span class="pre">__hash__</span></code> (matching Python <code class="docutils literal notranslate"><span class="pre">float</span></code>/<code class="docutils literal notranslate"><span class="pre">int</span></code> for equal values),
+<code class="docutils literal notranslate"><span class="pre">is_integer</span></code>, <code class="docutils literal notranslate"><span class="pre">as_integer_ratio</span></code>, <code class="docutils literal notranslate"><span class="pre">hex</span></code>, <code class="docutils literal notranslate"><span class="pre">fromhex</span></code>, <code class="docutils literal notranslate"><span class="pre">__trunc__</span></code>,
+<code class="docutils literal notranslate"><span class="pre">__floor__</span></code>, <code class="docutils literal notranslate"><span class="pre">__ceil__</span></code>, <code class="docutils literal notranslate"><span class="pre">__round__</span></code>, <code class="docutils literal notranslate"><span class="pre">__format__</span></code>, <code class="docutils literal notranslate"><span class="pre">__reduce__</span></code>,
+<code class="docutils literal notranslate"><span class="pre">__class_getitem__</span></code> (raising <code class="docutils literal notranslate"><span class="pre">TypeError</span></code>, matching other concrete scalar
+types), and PEP 3118 buffer export.</p></li>
+<li><p><strong>Formatting</strong>: <code class="docutils literal notranslate"><span class="pre">str</span></code> / <code class="docutils literal notranslate"><span class="pre">repr</span></code> and <code class="docutils literal notranslate"><span class="pre">np.array2string</span></code> use NumPy’s
+Dragon4 algorithm tuned for <code class="docutils literal notranslate"><span class="pre">bfloat16</span></code>’s 7-bit mantissa, producing
+shortest-round-trip decimal representations (e.g., <code class="docutils literal notranslate"><span class="pre">np.bfloat16(1.5)</span></code>
+formats as <code class="docutils literal notranslate"><span class="pre">'1.5'</span></code>, not <code class="docutils literal notranslate"><span class="pre">'1.500000'</span></code>).</p></li>
+</ul>
+</section>
+<section id="design-decisions-and-tradeoffs">
+<h3>Design decisions and tradeoffs<a class="headerlink" href="#design-decisions-and-tradeoffs" title="Link to this heading">#</a></h3>
+<p>Three key design questions govern how <code class="docutils literal notranslate"><span class="pre">bfloat16</span></code> integrates into NumPy. Each
+involves concrete tradeoffs discussed below.</p>
+<section id="breadth-of-support-across-numpy">
+<h4>1. Breadth of support across NumPy<a class="headerlink" href="#breadth-of-support-across-numpy" title="Link to this heading">#</a></h4>
+<p>NumPy’s API spans core array mechanics, elementwise ufuncs, linear algebra,
+FFTs, random number generation, polynomials, and I/O. Supporting <code class="docutils literal notranslate"><span class="pre">bfloat16</span></code>
+uniformly across every submodule is neither necessary nor always desirable
+(for example, 7 bits of mantissa precision is generally unsuitable for direct
+Cholesky/SVD factorizations or FFT twiddle factors).</p>
+<p>We propose a <strong>three-tier support model</strong>, closely mirroring <code class="docutils literal notranslate"><span class="pre">np.float16</span></code>:</p>
+<ul class="simple">
+<li><p><strong>Tier 1 — Native ``bfloat16`` execution (in ``numpy._core``)</strong>:
+All core array creation, indexing, slicing, copying (including overlap-safe
+copies), sorting/<code class="docutils literal notranslate"><span class="pre">argsort</span></code> (with NaNs sorted to the end), casts to/from
+all built-in numeric, <code class="docutils literal notranslate"><span class="pre">object</span></code>, <code class="docutils literal notranslate"><span class="pre">bytes</span></code>/<code class="docutils literal notranslate"><span class="pre">str</span></code>, <code class="docutils literal notranslate"><span class="pre">StringDType</span></code>, and
+<code class="docutils literal notranslate"><span class="pre">timedelta64</span></code> dtypes (including <code class="docutils literal notranslate"><span class="pre">casting='same_value'</span></code>), elementwise
+arithmetic, math, comparison, logical, and <code class="docutils literal notranslate"><span class="pre">clip</span></code> ufuncs, reductions
+(<code class="docutils literal notranslate"><span class="pre">sum</span></code>, <code class="docutils literal notranslate"><span class="pre">prod</span></code>, <code class="docutils literal notranslate"><span class="pre">mean</span></code>, <code class="docutils literal notranslate"><span class="pre">var</span></code>, <code class="docutils literal notranslate"><span class="pre">std</span></code>, <code class="docutils literal notranslate"><span class="pre">min</span></code>, <code class="docutils literal notranslate"><span class="pre">max</span></code>, <code class="docutils literal notranslate"><span class="pre">minmax</span></code>,
+<code class="docutils literal notranslate"><span class="pre">argmin</span></code>, <code class="docutils literal notranslate"><span class="pre">argmax</span></code>, <code class="docutils literal notranslate"><span class="pre">cumsum</span></code>, <code class="docutils literal notranslate"><span class="pre">cumprod</span></code>—accumulating internally in
+<code class="docutils literal notranslate"><span class="pre">float32</span></code> where applicable with pairwise summation for <code class="docutils literal notranslate"><span class="pre">sum</span></code> to prevent
+catastrophic precision loss), <code class="docutils literal notranslate"><span class="pre">matmul</span></code> / <code class="docutils literal notranslate"><span class="pre">dot</span></code> / <code class="docutils literal notranslate"><span class="pre">vecdot</span></code> / <code class="docutils literal notranslate"><span class="pre">matvec</span></code>
+/ <code class="docutils literal notranslate"><span class="pre">vecmat</span></code> / <code class="docutils literal notranslate"><span class="pre">einsum</span></code>, <code class="docutils literal notranslate"><span class="pre">np.finfo</span></code>, <code class="docutils literal notranslate"><span class="pre">np.save</span></code>/<code class="docutils literal notranslate"><span class="pre">np.load</span></code>, <code class="docutils literal notranslate"><span class="pre">pickle</span></code>,
+and DLPack.</p></li>
+<li><p><strong>Tier 2 — Transparent promotion to ``float32``</strong>:
+Submodules whose underlying C/Fortran algorithms lack 16-bit kernels and
+already promote <code class="docutils literal notranslate"><span class="pre">float16</span></code> to <code class="docutils literal notranslate"><span class="pre">float32</span></code>—notably <code class="docutils literal notranslate"><span class="pre">numpy.fft</span></code>
+(PocketFFT)—should promote <code class="docutils literal notranslate"><span class="pre">bfloat16</span></code> inputs to <code class="docutils literal notranslate"><span class="pre">float32</span></code> (returning
+<code class="docutils literal notranslate"><span class="pre">complex64</span></code>/<code class="docutils literal notranslate"><span class="pre">float32</span></code>).</p></li>
+<li><p><strong>Tier 3 — Explicitly unsupported (require user cast)</strong>:
+<code class="docutils literal notranslate"><span class="pre">numpy.linalg</span></code> LAPACK decompositions (<code class="docutils literal notranslate"><span class="pre">svd</span></code>, <code class="docutils literal notranslate"><span class="pre">eig</span></code>, <code class="docutils literal notranslate"><span class="pre">inv</span></code>, <code class="docutils literal notranslate"><span class="pre">solve</span></code>,
+<code class="docutils literal notranslate"><span class="pre">cholesky</span></code>, <code class="docutils literal notranslate"><span class="pre">qr</span></code>, etc.) and <code class="docutils literal notranslate"><span class="pre">numpy.random</span></code> low-level samplers do not
+support <code class="docutils literal notranslate"><span class="pre">float16</span></code> today and should likewise not silently upcast
+<code class="docutils literal notranslate"><span class="pre">bfloat16</span></code>; users can cast to <code class="docutils literal notranslate"><span class="pre">float32</span></code> explicitly when needed.</p></li>
+</ul>
+<p><strong>Tradeoff</strong>: An alternative is to restrict Tier 1 even further (e.g., storage
+and casting only, with no ufuncs, or promoting all ufuncs to <code class="docutils literal notranslate"><span class="pre">float32</span></code>).
+However, <code class="docutils literal notranslate"><span class="pre">float16</span></code> and <code class="docutils literal notranslate"><span class="pre">ml_dtypes.bfloat16</span></code> users strongly expect
+<code class="docutils literal notranslate"><span class="pre">x</span> <span class="pre">+</span> <span class="pre">y</span></code>, <code class="docutils literal notranslate"><span class="pre">np.exp(x)</span></code>, <code class="docutils literal notranslate"><span class="pre">x</span> <span class="pre">&#64;</span> <span class="pre">y</span></code>, and <code class="docutils literal notranslate"><span class="pre">x.sum()</span></code> to work directly on
+<code class="docutils literal notranslate"><span class="pre">bfloat16</span></code> arrays and return <code class="docutils literal notranslate"><span class="pre">bfloat16</span></code> results. Supporting Tier 1 via
+<code class="docutils literal notranslate"><span class="pre">float32</span></code> intermediate computation inside the strided loops keeps the C++
+implementation compact (~1,000 lines for all ufuncs) while matching
+<code class="docutils literal notranslate"><span class="pre">ml_dtypes</span></code> and accelerator semantics.</p>
+</section>
+<section id="type-promotion-semantics">
+<h4>2. Type promotion semantics<a class="headerlink" href="#type-promotion-semantics" title="Link to this heading">#</a></h4>
+<p>Type promotion must satisfy three constraints:</p>
+<ol class="arabic simple">
+<li><p><strong>Consistency with :ref:`NEP 50 &lt;NEP50&gt;`</strong>: Weak Python scalars (<code class="docutils literal notranslate"><span class="pre">int</span></code>,
+<code class="docutils literal notranslate"><span class="pre">float</span></code>) must not upcast <code class="docutils literal notranslate"><span class="pre">bfloat16</span></code> arrays (<code class="docutils literal notranslate"><span class="pre">bf16_arr</span> <span class="pre">+</span> <span class="pre">1</span></code> and
+<code class="docutils literal notranslate"><span class="pre">bf16_arr</span> <span class="pre">+</span> <span class="pre">1.5</span></code> remain <code class="docutils literal notranslate"><span class="pre">bfloat16</span></code>).</p></li>
+<li><p><strong>Value-preserving lattice where possible</strong>: Combining <code class="docutils literal notranslate"><span class="pre">bfloat16</span></code> with
+another NumPy dtype should produce the smallest dtype that can represent
+both types’ value ranges/precisions, matching <code class="docutils literal notranslate"><span class="pre">float16</span></code> conventions.</p></li>
+<li><p><strong>Compatibility with ``ml_dtypes.bfloat16`` and JAX/PyTorch</strong>: Existing
+users rely on well-established promotion rules.</p></li>
+</ol>
+<p>The proposed promotion table for <code class="docutils literal notranslate"><span class="pre">np.result_type(np.bfloat16,</span> <span class="pre">other)</span></code> is:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Other DType</p></th>
+<th class="head"><p>Promoted DType</p></th>
+<th class="head"><p>Rationale</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">bool</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">bfloat16</span></code></p></td>
+<td><p>Exact representation</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">int8</span></code>, <code class="docutils literal notranslate"><span class="pre">uint8</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">bfloat16</span></code></p></td>
+<td><p>8-bit ints fit exactly in 7+1 bits of significand</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">int16</span></code>, <code class="docutils literal notranslate"><span class="pre">uint16</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">float32</span></code></p></td>
+<td><p>16-bit ints exceed <code class="docutils literal notranslate"><span class="pre">bfloat16</span></code>’s 8-bit precision</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">int32</span></code>..``uint64``</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">float64</span></code></p></td>
+<td><p>Matches <code class="docutils literal notranslate"><span class="pre">float16</span></code>/<code class="docutils literal notranslate"><span class="pre">float32</span></code> promotion rules</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">float16</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">float32</span></code></p></td>
+<td><p>Neither is a superset; <code class="docutils literal notranslate"><span class="pre">float32</span></code> contains both</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">bfloat16</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">bfloat16</span></code></p></td>
+<td><p>Same type</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">float32</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">float32</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">float32</span></code> is an exact superset of <code class="docutils literal notranslate"><span class="pre">bfloat16</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">float64</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">float64</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">float64</span></code> is an exact superset of <code class="docutils literal notranslate"><span class="pre">bfloat16</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">longdouble</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">longdouble</span></code></p></td>
+<td><p>Superset</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">complex64</span></code> / <code class="docutils literal notranslate"><span class="pre">128</span></code> /
+<code class="docutils literal notranslate"><span class="pre">clongdouble</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">complex64</span></code> / <code class="docutils literal notranslate"><span class="pre">128</span></code> /
+<code class="docutils literal notranslate"><span class="pre">clongdouble</span></code></p></td>
+<td><p>Smallest complex superset</p></td>
+</tr>
+<tr class="row-even"><td><p>Python <code class="docutils literal notranslate"><span class="pre">int</span></code> / <code class="docutils literal notranslate"><span class="pre">float</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">bfloat16</span></code></p></td>
+<td><p>NEP 50 weak scalar promotion</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">str</span></code> / <code class="docutils literal notranslate"><span class="pre">bytes</span></code> /
+<code class="docutils literal notranslate"><span class="pre">StringDType</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">U32</span></code> / <code class="docutils literal notranslate"><span class="pre">S32</span></code>
+/ <code class="docutils literal notranslate"><span class="pre">StringDType</span></code></p></td>
+<td><p>Matches <code class="docutils literal notranslate"><span class="pre">float16</span></code>/<code class="docutils literal notranslate"><span class="pre">float32</span></code> string promotion</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Key promotion tradeoffs</strong>:</p>
+<ul class="simple">
+<li><p><strong>``float16 + bfloat16 -&gt; float32``</strong>: <code class="docutils literal notranslate"><span class="pre">float16</span></code> has more precision (10
+mantissa bits vs. 7) while <code class="docutils literal notranslate"><span class="pre">bfloat16</span></code> has more range (8 exponent bits vs.
+5). Neither can represent the other, so <code class="docutils literal notranslate"><span class="pre">float32</span></code> (8 exponent, 23 mantissa
+bits) is the unique smallest common IEEE superset. This matches <code class="docutils literal notranslate"><span class="pre">ml_dtypes</span></code>,
+JAX, and PyTorch.</p></li>
+<li><p><strong>``int8`` / ``uint8`` + ``bfloat16 -&gt; bfloat16``</strong>: Because <code class="docutils literal notranslate"><span class="pre">bfloat16</span></code> has
+8 bits of effective significand (7 stored + 1 implicit leading bit), every
+<code class="docutils literal notranslate"><span class="pre">int8</span></code> ([-128, 127]) and <code class="docutils literal notranslate"><span class="pre">uint8</span></code> ([0, 255]) value is represented
+<em>exactly</em> in <code class="docutils literal notranslate"><span class="pre">bfloat16</span></code> with zero rounding error. (By contrast, <code class="docutils literal notranslate"><span class="pre">int16</span></code>
+and <code class="docutils literal notranslate"><span class="pre">uint16</span></code> require 15–16 bits of precision and therefore promote to
+<code class="docutils literal notranslate"><span class="pre">float32</span></code>.)</p></li>
+<li><p><strong>``float_power``</strong>: Following NumPy’s contract for <code class="docutils literal notranslate"><span class="pre">np.float_power</span></code>,
+<code class="docutils literal notranslate"><span class="pre">bfloat16</span></code> inputs promote to at least <code class="docutils literal notranslate"><span class="pre">float64</span></code>.</p></li>
+</ul>
+</section>
+<section id="typecode-and-character-representation">
+<h4>3. Typecode and character representation<a class="headerlink" href="#typecode-and-character-representation" title="Link to this heading">#</a></h4>
+<p>NumPy’s single-character typecode namespace (<code class="docutils literal notranslate"><span class="pre">NPY_TYPECHAR</span></code>) and Python’s
+<code class="docutils literal notranslate"><span class="pre">struct</span></code> / PEP 3118 buffer format characters are heavily crowded. Most ASCII
+letters are already claimed by NumPy’s <code class="docutils literal notranslate"><span class="pre">NPY_TYPECHAR</span></code>, <code class="docutils literal notranslate"><span class="pre">dtype.kind</span></code>, or
+Python’s <code class="docutils literal notranslate"><span class="pre">struct</span></code>/PEP 3118 format codes. The main remaining candidates
+for <code class="docutils literal notranslate"><span class="pre">bfloat16</span></code> are:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Option</p></th>
+<th class="head"><p>Pros</p></th>
+<th class="head"><p>Cons</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>``’E’``</strong></p></td>
+<td><ul class="simple">
+<li><p>Established precedent in
+<code class="docutils literal notranslate"><span class="pre">ml_dtypes.bfloat16</span></code> (NumPy 1.x)
+and TensorFlow/JAX tooling.</p></li>
+<li><p>Free in NumPy and CPython
+<code class="docutils literal notranslate"><span class="pre">struct</span></code> / PEP 3118.</p></li>
+<li><p>Visually paired with <code class="docutils literal notranslate"><span class="pre">'e'</span></code>
+(both 16-bit floats).</p></li>
+<li><p>Enables single-char <code class="docutils literal notranslate"><span class="pre">memoryview</span></code>
+format and <code class="docutils literal notranslate"><span class="pre">np.dtype('E')</span></code>.</p></li>
+</ul>
+</td>
+<td><ul class="simple">
+<li><p>Breaks NumPy’s float casing rule where
+lowercase = real (<code class="docutils literal notranslate"><span class="pre">e</span></code>, <code class="docutils literal notranslate"><span class="pre">f</span></code>, <code class="docutils literal notranslate"><span class="pre">d</span></code>,
+<code class="docutils literal notranslate"><span class="pre">g</span></code>) and uppercase = complex (<code class="docutils literal notranslate"><span class="pre">F</span></code>,
+<code class="docutils literal notranslate"><span class="pre">D</span></code>, <code class="docutils literal notranslate"><span class="pre">G</span></code>); <code class="docutils literal notranslate"><span class="pre">'E'</span></code> looks like
+<code class="docutils literal notranslate"><span class="pre">complex32</span></code>.</p></li>
+<li><p>Adding <code class="docutils literal notranslate"><span class="pre">'E'</span></code> to <code class="docutils literal notranslate"><span class="pre">np.typecodes['All']</span></code>
+affects downstream loops over
+<code class="docutils literal notranslate"><span class="pre">np.typecodes['All']</span></code> (e.g., SciPy Cython
+fused-type tests that exclude <code class="docutils literal notranslate"><span class="pre">'e'</span></code>).</p></li>
+</ul>
+</td>
+</tr>
+<tr class="row-odd"><td><p><strong>Lowercase</strong>
+(<code class="docutils literal notranslate"><span class="pre">'y'</span></code>,
+<code class="docutils literal notranslate"><span class="pre">'k'</span></code>, <code class="docutils literal notranslate"><span class="pre">'r'</span></code>)</p></td>
+<td><ul class="simple">
+<li><p>Preserves lowercase = real float
+(leaving uppercase for complex).</p></li>
+<li><p>Free in NumPy, <code class="docutils literal notranslate"><span class="pre">struct</span></code>,
+PEP 3118, and <code class="docutils literal notranslate"><span class="pre">ml_dtypes</span></code>.</p></li>
+</ul>
+</td>
+<td><ul class="simple">
+<li><p>Zero mnemonic connection to <code class="docutils literal notranslate"><span class="pre">bfloat16</span></code>.</p></li>
+<li><p>Breaks compatibility with existing code
+expecting <code class="docutils literal notranslate"><span class="pre">'E'</span></code>.</p></li>
+<li><p>Still requires PEP 3118 / <code class="docutils literal notranslate"><span class="pre">struct</span></code>
+coordination with CPython and impacts
+<code class="docutils literal notranslate"><span class="pre">np.typecodes['All']</span></code>.</p></li>
+</ul>
+</td>
+</tr>
+<tr class="row-even"><td><p><strong>No 1-char</strong>
+<strong>code</strong>
+(<code class="docutils literal notranslate"><span class="pre">'\0'</span></code> / name
+<code class="docutils literal notranslate"><span class="pre">'bfloat16'</span></code>)</p></td>
+<td><ul class="simple">
+<li><p>Aligns with NEP 42’s direction of
+not consuming scarce 1-char codes
+for new DTypes.</p></li>
+<li><p>Zero CPython <code class="docutils literal notranslate"><span class="pre">struct</span></code>/PEP 3118
+standardization friction.</p></li>
+<li><p>Does not break downstream
+<code class="docutils literal notranslate"><span class="pre">for</span> <span class="pre">t</span> <span class="pre">in</span> <span class="pre">np.typecodes['All']</span></code>
+loops (e.g., SciPy, h5py).</p></li>
+</ul>
+</td>
+<td><ul class="simple">
+<li><p>No <code class="docutils literal notranslate"><span class="pre">np.dtype('E')</span></code> shorthand and not
+included in <code class="docutils literal notranslate"><span class="pre">np.typecodes['Float']</span></code> /
+<code class="docutils literal notranslate"><span class="pre">np.typecodes['All']</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">memoryview</span></code> cannot round-trip a
+<code class="docutils literal notranslate"><span class="pre">bfloat16</span></code>-typed format string without
+a PEP 3118 format code (would have to
+reject buffer export or lose type info).</p></li>
+<li><p>Code dispatching on <code class="docutils literal notranslate"><span class="pre">dtype.char</span></code> needs
+explicit <code class="docutils literal notranslate"><span class="pre">bfloat16</span></code> handling.</p></li>
+</ul>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Structured dtypes</strong>: <code class="docutils literal notranslate"><span class="pre">bfloat16</span></code> can be used in structured dtypes even
+without a single-character typecode. Field specifications accept the scalar
+type or full name—including byteorder prefixes—in both list/dict and
+comma-separated forms (e.g., <code class="docutils literal notranslate"><span class="pre">np.dtype([('a',</span> <span class="pre">np.bfloat16),</span> <span class="pre">('b',</span> <span class="pre">'i4')])</span></code>
+and <code class="docutils literal notranslate"><span class="pre">np.dtype('&lt;bfloat16,</span> <span class="pre">i4')</span></code>), and <code class="docutils literal notranslate"><span class="pre">dtype.descr</span></code> uses <code class="docutils literal notranslate"><span class="pre">dtype.str</span></code>
+(<code class="docutils literal notranslate"><span class="pre">[('a',</span> <span class="pre">'&lt;bfloat16'),</span> <span class="pre">('b',</span> <span class="pre">'&lt;i4')]</span></code>), so <code class="docutils literal notranslate"><span class="pre">repr</span></code> and pickle-free <code class="docutils literal notranslate"><span class="pre">.npy</span></code>
+serialization work identically either way. The main difference is the PEP 3118
+buffer protocol: with a character code such as <code class="docutils literal notranslate"><span class="pre">'E'</span></code>, <code class="docutils literal notranslate"><span class="pre">memoryview</span></code> can
+export a typed struct format string (<code class="docutils literal notranslate"><span class="pre">'T{E:a:=i:b:}'</span></code>), whereas without one,
+structured arrays containing <code class="docutils literal notranslate"><span class="pre">bfloat16</span></code> fields cannot expose a typed PEP 3118
+format string.</p>
+<p><strong>Recommendation</strong>: Regardless of <code class="docutils literal notranslate"><span class="pre">dtype.char</span></code>, <code class="docutils literal notranslate"><span class="pre">dtype.str</span></code> should use
+<code class="docutils literal notranslate"><span class="pre">'&lt;bfloat16'</span></code> / <code class="docutils literal notranslate"><span class="pre">'&gt;bfloat16'</span></code> for <code class="docutils literal notranslate"><span class="pre">.npy</span></code> headers and
+<code class="docutils literal notranslate"><span class="pre">__array_interface__['typestr']</span></code> so serialization never depends on a
+single-character code. The draft prototype currently uses <code class="docutils literal notranslate"><span class="pre">'E'</span></code> (matching
+<code class="docutils literal notranslate"><span class="pre">ml_dtypes</span></code> and enabling PEP 3118 <code class="docutils literal notranslate"><span class="pre">memoryview</span></code> round-trips, ideally paired
+with a CPython PEP to reserve the code in <code class="docutils literal notranslate"><span class="pre">struct</span></code>), but this NEP leaves the
+final choice between <strong>``’E’``</strong> and <strong>no single-character code</strong> as an explicit
+decision point for community consensus.</p>
+</section>
+</section>
+<section id="c-api-and-serialization">
+<h3>C API and serialization<a class="headerlink" href="#c-api-and-serialization" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p><strong>C API</strong>: Export <code class="docutils literal notranslate"><span class="pre">NPY_BFLOAT16</span> <span class="pre">=</span> <span class="pre">2057</span></code>, <code class="docutils literal notranslate"><span class="pre">NPY_BFLOAT16LTR</span></code> (if a char
+code is adopted), <code class="docutils literal notranslate"><span class="pre">PyArray_BFloat16DType</span></code>, and <code class="docutils literal notranslate"><span class="pre">PyBFloat16ArrType_Type</span></code>
+(with <code class="docutils literal notranslate"><span class="pre">typedef</span> <span class="pre">npy_uint16</span> <span class="pre">npy_bfloat16</span></code>).</p></li>
+<li><p><strong>``.npy`` format</strong>: Special-case <code class="docutils literal notranslate"><span class="pre">np.bfloat16</span></code> in
+<code class="docutils literal notranslate"><span class="pre">numpy.lib.format.dtype_to_descr</span></code> so <code class="docutils literal notranslate"><span class="pre">np.save(...,</span> <span class="pre">allow_pickle=False)</span></code>
+writes <code class="docutils literal notranslate"><span class="pre">'&lt;bfloat16'</span></code> or <code class="docutils literal notranslate"><span class="pre">'&gt;bfloat16'</span></code> directly instead of falling back
+to pickle.</p></li>
+<li><p><strong>DLPack</strong>: Map <code class="docutils literal notranslate"><span class="pre">NPY_BFLOAT16</span></code> to <code class="docutils literal notranslate"><span class="pre">DLDataType{kDLBfloat,</span> <span class="pre">16,</span> <span class="pre">1}</span></code> in
+<code class="docutils literal notranslate"><span class="pre">__dlpack__</span></code> and fall back to <code class="docutils literal notranslate"><span class="pre">NPY_BFLOAT16</span></code> in <code class="docutils literal notranslate"><span class="pre">np.from_dlpack</span></code> when
+no custom DLPack dtype is registered for <code class="docutils literal notranslate"><span class="pre">(kDLBfloat,</span> <span class="pre">16)</span></code>.</p></li>
+</ul>
+</section>
+</section>
+<section id="related-work">
+<h2>Related work<a class="headerlink" href="#related-work" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><strong>``ml_dtypes``</strong> <a class="footnote-reference brackets" href="#id10" id="id5" role="doc-noteref"><span class="fn-bracket">[</span>4<span class="fn-bracket">]</span></a>: Provides out-of-tree NumPy DTypes for <code class="docutils literal notranslate"><span class="pre">bfloat16</span></code>,
+along with a variety of narrow floating, complex, and integer types. Its
+<code class="docutils literal notranslate"><span class="pre">bfloat16</span></code> promotion and rounding semantics directly inform this NEP.</p></li>
+<li><p><strong>PyTorch, JAX, TensorFlow</strong>: All provide native <code class="docutils literal notranslate"><span class="pre">bfloat16</span></code> tensors and
+support DLPack <code class="docutils literal notranslate"><span class="pre">kDLBfloat</span></code> exchange.</p></li>
+<li><p><strong>Array API Standard</strong> <a class="footnote-reference brackets" href="#id11" id="id6" role="doc-noteref"><span class="fn-bracket">[</span>5<span class="fn-bracket">]</span></a>: Ongoing discussions around optional <code class="docutils literal notranslate"><span class="pre">bfloat16</span></code>
+support benefit directly from NumPy having a first-class <code class="docutils literal notranslate"><span class="pre">np.bfloat16</span></code>
+with <code class="docutils literal notranslate"><span class="pre">np.isdtype(np.bfloat16,</span> <span class="pre">'real</span> <span class="pre">floating')</span> <span class="pre">==</span> <span class="pre">True</span></code>.</p></li>
+<li><p><strong>NEP 42</strong> (<a class="reference internal" href="nep-0042-new-dtypes.html#nep42"><span class="std std-ref">NEP 42 — New and extensible DTypes</span></a>), <strong>NEP 50</strong> (<a class="reference internal" href="nep-0050-scalar-promotion.html#nep50"><span class="std std-ref">NEP 50 — Promotion rules for Python scalars</span></a>), and <strong>NEP 55</strong>
+(<a class="reference internal" href="nep-0055-string_dtype.html#nep55"><span class="std std-ref">NEP 55 — Add a UTF-8 variable-width string DType to NumPy</span></a>): Establish the extensible DType architecture, weak scalar
+promotion rules, and precedent for built-in non-legacy DTypes
+(<code class="docutils literal notranslate"><span class="pre">StringDType</span></code>).</p></li>
+</ul>
+</section>
+<section id="implementation">
+<h2>Implementation<a class="headerlink" href="#implementation" title="Link to this heading">#</a></h2>
+<p>A working prototype of phases 1–4 below can be found in the following pull
+request: <a class="github reference external" href="https://github.com/numpy/numpy/pull/33614">numpy/numpy#33614</a>.
+It demonstrates that native <code class="docutils literal notranslate"><span class="pre">bfloat16</span></code> can be implemented cleanly inside
+<code class="docutils literal notranslate"><span class="pre">numpy._core</span></code> without external dependencies.</p>
+<ol class="arabic simple">
+<li><p><strong>Phase 1 — Core DType, scalar, and bit-level math</strong>:
+Add <code class="docutils literal notranslate"><span class="pre">bfloat16_math.h</span></code> (portable C/C++ round-to-nearest-even and
+round-to-odd helpers), <code class="docutils literal notranslate"><span class="pre">PyArray_BFloat16DType</span></code>, <code class="docutils literal notranslate"><span class="pre">PyBFloat16ArrType_Type</span></code>,
+Dragon4 formatting, <code class="docutils literal notranslate"><span class="pre">NPY_DT_get_constant</span></code> for <code class="docutils literal notranslate"><span class="pre">np.finfo</span></code>, and
+<code class="docutils literal notranslate"><span class="pre">sort</span></code>/<code class="docutils literal notranslate"><span class="pre">argsort</span></code>.</p></li>
+<li><p><strong>Phase 2 — Casts and ``same_value`` support</strong>:
+Register casts between <code class="docutils literal notranslate"><span class="pre">bfloat16</span></code> and all built-in numeric, <code class="docutils literal notranslate"><span class="pre">object</span></code>,
+<code class="docutils literal notranslate"><span class="pre">bytes</span></code>/<code class="docutils literal notranslate"><span class="pre">str</span></code>, <code class="docutils literal notranslate"><span class="pre">StringDType</span></code>, and <code class="docutils literal notranslate"><span class="pre">timedelta64</span></code> dtypes, including
+unaligned strided loops, overlap-safe self-copy, and
+<code class="docutils literal notranslate"><span class="pre">NPY_SAME_VALUE_CASTING_FLAG</span></code>.</p></li>
+<li><p><strong>Phase 3 — Ufuncs, promoters, and reductions</strong>:
+Register unary/binary/comparison/logical/<code class="docutils literal notranslate"><span class="pre">clip</span></code>/<code class="docutils literal notranslate"><span class="pre">divmod</span></code>/<code class="docutils literal notranslate"><span class="pre">modf</span></code>/
+<code class="docutils literal notranslate"><span class="pre">frexp</span></code>/<code class="docutils literal notranslate"><span class="pre">ldexp</span></code> and linear-algebra gufuncs (<code class="docutils literal notranslate"><span class="pre">matmul</span></code>, <code class="docutils literal notranslate"><span class="pre">vecdot</span></code>,
+<code class="docutils literal notranslate"><span class="pre">matvec</span></code>, <code class="docutils literal notranslate"><span class="pre">vecmat</span></code>), <code class="docutils literal notranslate"><span class="pre">einsum</span></code> sum-of-products, <code class="docutils literal notranslate"><span class="pre">float32</span></code>-accumulated
+reductions (pairwise <code class="docutils literal notranslate"><span class="pre">sum</span></code>, <code class="docutils literal notranslate"><span class="pre">prod</span></code>, <code class="docutils literal notranslate"><span class="pre">mean</span></code>, <code class="docutils literal notranslate"><span class="pre">var</span></code>, <code class="docutils literal notranslate"><span class="pre">std</span></code>), and
+NEP 50 ufunc promoters.</p></li>
+<li><p><strong>Phase 4 — Serialization, interop, and typing</strong>:
+Add native <code class="docutils literal notranslate"><span class="pre">.npy</span></code> serialization, <code class="docutils literal notranslate"><span class="pre">pickle</span></code> (native and byte-swapped),
+DLPack <code class="docutils literal notranslate"><span class="pre">kDLBfloat</span></code> support, <code class="docutils literal notranslate"><span class="pre">numpy.fft</span></code> promotion to <code class="docutils literal notranslate"><span class="pre">float32</span></code>,
+<code class="docutils literal notranslate"><span class="pre">numpy.typing</span></code> stubs, and comprehensive unit tests.</p></li>
+<li><p><strong>Phase 5 — (future work) Ecosystem coordination &amp; optional SIMD acceleration</strong>:
+Coordinate with <code class="docutils literal notranslate"><span class="pre">ml_dtypes</span></code> (aliasing <code class="docutils literal notranslate"><span class="pre">ml_dtypes.bfloat16</span></code> to <code class="docutils literal notranslate"><span class="pre">np.bfloat16</span></code>)
+and downstream libraries (SciPy, h5py), and optionally add AVX-512 BF16 / ARM BF16
+vectorized loops.</p></li>
+</ol>
+</section>
+<section id="alternatives">
+<h2>Alternatives<a class="headerlink" href="#alternatives" title="Link to this heading">#</a></h2>
+<ol class="arabic simple">
+<li><p><strong>Keep ``bfloat16`` solely in ``ml_dtypes``</strong>:
+Avoids adding a DType to NumPy core, and many of <code class="docutils literal notranslate"><span class="pre">ml_dtypes</span></code>’s current
+integration gaps (<code class="docutils literal notranslate"><span class="pre">dtype.kind</span> <span class="pre">==</span> <span class="pre">'V'</span></code>, <code class="docutils literal notranslate"><span class="pre">np.floating</span></code> inheritance,
+<code class="docutils literal notranslate"><span class="pre">np.finfo</span></code>, and pickle-free <code class="docutils literal notranslate"><span class="pre">.npy</span></code> serialization) could be addressed by
+further developing NumPy’s DType extension API—work that is desirable even
+apart from this NEP. Even with a richer extension API, however, keeping
+<code class="docutils literal notranslate"><span class="pre">bfloat16</span></code> out-of-tree continues to force every downstream library to
+either take a dependency on <code class="docutils literal notranslate"><span class="pre">ml_dtypes</span></code> (like JAX, TensorFlow, and ONNX)
+or define its own incompatible <code class="docutils literal notranslate"><span class="pre">bfloat16</span></code> (like PyTorch).</p></li>
+<li><p><strong>Add ``bfloat16`` as a legacy DType</strong>:
+Would simplify some internal switch statements in <code class="docutils literal notranslate"><span class="pre">multiarray</span></code> and
+<code class="docutils literal notranslate"><span class="pre">umath</span></code>, but breaks C-ABI compatibility for extensions that size tables
+by <code class="docutils literal notranslate"><span class="pre">NPY_NTYPES_LEGACY</span></code> and runs directly counter to NEP 42.</p></li>
+<li><p><strong>Add FP8/FP4 dtypes alongside ``bfloat16``</strong>:
+Unlike <code class="docutils literal notranslate"><span class="pre">bfloat16</span></code> (a single, universally standardized format with broad
+CPU/GPU/C++23 support), 8-bit and 4-bit formats exist in many incompatible
+variants (E4M3FN, E4M3FNUZ, E5M2, E5M2FNUZ, E2M1, MX scales). Keeping those
+in <code class="docutils literal notranslate"><span class="pre">ml_dtypes</span></code> avoids bloating NumPy core with rapidly shifting formats.</p></li>
+<li><p><strong>Promote all ``bfloat16`` arithmetic to ``float32``</strong>:
+Would make <code class="docutils literal notranslate"><span class="pre">bfloat16</span></code> a storage-only format where <code class="docutils literal notranslate"><span class="pre">bf16</span> <span class="pre">+</span> <span class="pre">bf16</span></code> returns
+<code class="docutils literal notranslate"><span class="pre">float32</span></code>. While occasionally proposed to avoid low-precision surprises,
+this diverges sharply from <code class="docutils literal notranslate"><span class="pre">float16</span></code>, <code class="docutils literal notranslate"><span class="pre">ml_dtypes.bfloat16</span></code>, PyTorch,
+and JAX, and defeats the memory-bandwidth benefits of <code class="docutils literal notranslate"><span class="pre">bfloat16</span></code> in
+chaining operations.</p></li>
+</ol>
+</section>
+<section id="discussion">
+<h2>Discussion<a class="headerlink" href="#discussion" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>NumPy mailing list discussion: <a class="reference external" href="https://mail.python.org/archives/list/numpy-discussion&#64;python.org/message/PBB2MMVF6LSZJUNYB4VLQKVMLCUNBMGH">https://mail.python.org/archives/list/numpy-discussion&#64;python.org/message/PBB2MMVF6LSZJUNYB4VLQKVMLCUNBMGH</a></p></li>
+<li><p>Draft implementation: <a class="github reference external" href="https://github.com/numpy/numpy/pull/33614">numpy/numpy#33614</a></p></li>
+<li><p>GitHub tracking issue / PR: <a class="github reference external" href="https://github.com/numpy/numpy/pull/33601">numpy/numpy#33601</a></p></li>
+</ul>
+</section>
+<section id="references-and-footnotes">
+<h2>References and footnotes<a class="headerlink" href="#references-and-footnotes" title="Link to this heading">#</a></h2>
+<aside class="footnote-list brackets">
+<aside class="footnote brackets" id="id7" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id1">1</a><span class="fn-bracket">]</span></span>
+<p>Wang, S., &amp; Kanwar, P. (2019). <em>BFloat16: The secret to high performance
+on Cloud TPUs</em>. Google Cloud Blog.</p>
+</aside>
+<aside class="footnote brackets" id="id8" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id2">2</a><span class="fn-bracket">]</span></span>
+<p>ISO/IEC 14882:2024 (C++23), <code class="docutils literal notranslate"><span class="pre">&lt;stdfloat&gt;</span></code> — <code class="docutils literal notranslate"><span class="pre">std::bfloat16_t</span></code>
+(P1467R9: Extended floating-point types and standard names).</p>
+</aside>
+<aside class="footnote brackets" id="id9" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id3">3</a><span class="fn-bracket">]</span></span>
+<p>RISC-V International — BFloat16 ISA Extensions (<code class="docutils literal notranslate"><span class="pre">Zfbfmin</span></code>,
+<code class="docutils literal notranslate"><span class="pre">Zvfbfmin</span></code>, <code class="docutils literal notranslate"><span class="pre">Zvfbfwma</span></code>). <a class="github reference external" href="https://github.com/riscv/riscv-bfloat16">riscv/riscv-bfloat16</a></p>
+</aside>
+<aside class="footnote brackets" id="id10" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span>4<span class="fn-bracket">]</span></span>
+<span class="backrefs">(<a role="doc-backlink" href="#id4">1</a>,<a role="doc-backlink" href="#id5">2</a>)</span>
+<p><code class="docutils literal notranslate"><span class="pre">ml_dtypes</span></code>: Stand-alone implementation of several NumPy dtype
+extensions used in machine learning. <a class="github reference external" href="https://github.com/jax-ml/ml_dtypes">jax-ml/ml_dtypes</a></p>
+</aside>
+<aside class="footnote brackets" id="id11" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id6">5</a><span class="fn-bracket">]</span></span>
+<p>Consortium for Python Data API Standards — Python Array API Standard.
+<a class="reference external" href="https://data-apis.org/array-api/">https://data-apis.org/array-api/</a></p>
+</aside>
+</aside>
+</section>
+<section id="copyright">
+<h2>Copyright<a class="headerlink" href="#copyright" title="Link to this heading">#</a></h2>
+<p>This document has been placed in the public domain.</p>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#abstract">Abstract</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#motivation-and-scope">Motivation and scope</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#why-bfloat16-belongs-in-core-numpy">Why <code class="docutils literal notranslate"><span class="pre">bfloat16</span></code> belongs in core NumPy</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#scope-and-non-goals">Scope and non-goals</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#usage-and-impact">Usage and impact</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#backward-compatibility">Backward compatibility</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#detailed-description">Detailed description</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#numeric-format-and-rounding-semantics">Numeric format and rounding semantics</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#dtype-and-scalar-architecture">DType and scalar architecture</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#design-decisions-and-tradeoffs">Design decisions and tradeoffs</a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#breadth-of-support-across-numpy">1. Breadth of support across NumPy</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#type-promotion-semantics">2. Type promotion semantics</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#typecode-and-character-representation">3. Typecode and character representation</a></li>
+</ul>
+</li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#c-api-and-serialization">C API and serialization</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#related-work">Related work</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#implementation">Implementation</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#alternatives">Alternatives</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#discussion">Discussion</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#references-and-footnotes">References and footnotes</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#copyright">Copyright</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2017-2026, NumPy Developers.
+      <br/>
+    
+  </p>
+</div>
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 8.2.3.
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>
